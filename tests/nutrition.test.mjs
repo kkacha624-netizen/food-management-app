@@ -20,7 +20,7 @@ test('Open Food Facts snapshot / 15g + 85g',()=>{
     carbohydrates_100g:57.5,fat_100g:30.9}}},code)
   assert.deepEqual(totals([15,85].map(grams=>({...p,grams}))),
     [53900000,630000,0,10700,3090000,5750000])
-  assert.equal(totals([p,{values:[],grams:1}])[1],null)
+  assert.equal(totals([{...p,grams:15},{values:[],grams:1}])[1],null)
   assert.equal(totals([])[1],null)
 })
 test('untrusted data and reference table',()=>{

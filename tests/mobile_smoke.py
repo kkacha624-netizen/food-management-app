@@ -52,6 +52,7 @@ def smoke():
         page.fill("#grams", "15")
         page.click("#save")
         expect(page.locator("#energy")).to_contain_text("80.85")
+        page.click("summary")
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
         page.reload()
         expect(page.locator("#energy")).to_contain_text("80.85")

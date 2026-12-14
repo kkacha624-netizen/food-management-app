@@ -44,3 +44,54 @@ def main : IO Unit := do
   for rate in [0, 107, 6300, 539000] do
     for grams in [1, 15, 100, 250] do
       IO.println s!"{rate},{grams},{portion rate grams}"
+
+-- Each entry is a scaled contribution for one nutrient on one day.
+def aggregate : List (Option Nat) → Option Nat
+  | [] => some 0
+  | x :: xs => do
+    let a ← x
+    let b ← aggregate xs
+    return a + b
+
+theorem aggregate_iff (xs : List (Option Nat)) (n : Nat) :
+    decide (aggregate xs = some n) = true ↔
+    none ∉ xs ∧ n = (xs.map (fun x => x.getD 0)).sum := by
+  simp only [decide_eq_true_eq]
+  induction xs generalizing n with
+  | nil => simp [aggregate, eq_comm]
+  | cons a xs ih =>
+    cases a with
+    | none => simp [aggregate]
+    | some v =>
+      cases h : aggregate xs with
+      | none =>
+        have missing : none ∈ xs := by
+          apply Classical.byContradiction
+          intro hn
+          have he := (ih ((xs.map (fun x => x.getD 0)).sum)).mpr ⟨hn, rfl⟩
+          rw [h] at he
+          contradiction
+        simp [aggregate, h, missing]
+      | some b =>
+        obtain ⟨known, total⟩ := (ih b).mp h
+        simp [aggregate, h, known, total, eq_comm]
+
+#guard aggregate [some 94500, some 535500] == some 630000
+#guard aggregate [some 94500, none] == none
+#guard aggregate [some 0] == some 0
+
+theorem missing_iff (xs : List (Option Nat)) :
+    decide (aggregate xs = none) = true ↔ none ∈ xs := by
+  simp only [decide_eq_true_eq]
+  constructor
+  · intro h
+    apply Classical.byContradiction
+    intro hn
+    have he := (aggregate_iff xs ((xs.map (fun x => x.getD 0)).sum)).mpr ⟨hn, rfl⟩
+    simp [h] at he
+  · intro h
+    cases he : aggregate xs with
+    | none => rfl
+    | some n =>
+      have known := ((aggregate_iff xs n).mp (by simp [he])).1
+      contradiction

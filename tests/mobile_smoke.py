@@ -1,5 +1,6 @@
 """Optional integration test using a synthetic EAN-13 camera and live OFF."""
 
+import os
 import tempfile
 import threading
 from functools import partial
@@ -43,7 +44,11 @@ def smoke():
         )
         page.on("pageerror", lambda e: print(e))
         page.on("console", lambda msg: print(msg.text) if msg.type == "error" else None)
-        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.goto(
+            "https://kkacha624-netizen.github.io/food-management-app/"
+            if os.getenv("TEST_PAGES") == "1"
+            else f"http://127.0.0.1:{server.server_port}/"
+        )
         page.click("#settings summary")
         page.select_option("#sex", "male")
         page.select_option("#age", "0")

@@ -18,6 +18,11 @@
 <div id="metrics"></div>
 <small id="macros"></small>
 </section>
+<details class="panel">
+<summary>ビタミン・ミネラル</summary>
+<div id="micro"></div>
+<p>単位は mg。カリウムは目標量、他は推奨量です。到達は上限や安全性の判定を含みません。</p>
+</details>
 <details id="settings">
 <summary>比較する基準　<span id="profile"></span></summary>
 <div class="row"><select aria-label="性別区分" id="sex"><option value="">区分を選択</option><option value="male">男性</option><option value="female">女性</option></select>
@@ -27,6 +32,9 @@
 <p>1日分の参考比較です。習慣的な摂取の過不足は判断できません。未入力を含む項目は「不明」と表示します。</p>
 <button id="scan">▥　バーコードを読み取る</button>
 <div class="row"><input aria-label="バーコード" id="code" placeholder="番号を入力" maxlength="13" inputmode="numeric"><button id="search">検索</button><button id="manual">手入力</button></div>
+<label class="finder">国内の食品を探す
+<input id="query" type="search" placeholder="ご飯、バナナ、鶏卵、食品番号など"></label>
+<div id="results" aria-live="polite"></div>
 <p role="status" id="notice"></p>
 <form hidden id="entry">
 <h2>包装の表示と照合</h2>
@@ -37,7 +45,11 @@
 <div class="row"><button type="button" id="cancel">閉じる</button><button id="save">この日に記録</button></div>
 </form>
 <h2>食事の記録</h2><div id="list"></div>
-<footer>検索時に番号を <a href="https://world.openfoodfacts.org/">Open Food Facts</a>（ODbL）に送信します。カメラ映像は端末内で処理し、食事はこのブラウザに保存します。<br>
+<section class="panel">
+<div class="row"><h2>直近7日間</h2><select id="nutrient" aria-label="グラフの栄養素"></select></div>
+<div id="chart"></div><p id="caption"></p>
+</section>
+<footer>国内食品の出典　<a href="https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html">日本食品標準成分表（八訂）増補2023年</a>（文部科学省）を加工。可食部の標準値で推定値を含み、微量は不明扱いです。<br>検索時に番号を <a href="https://world.openfoodfacts.org/">Open Food Facts</a>（ODbL）に送信します。カメラ映像は端末内で処理し、食事はこのブラウザに保存します。<br>
 <a href="https://www.mhlw.go.jp/web/t_doc?dataId=78ab4652">厚生労働省「日本人の食事摂取基準」2025年版</a></footer>
 </main>
 <dialog><video muted playsinline autoplay></video><p>明るい場所でバーコード全体を横向きに収めてください。</p><button id="stop">カメラを閉じる</button></dialog>

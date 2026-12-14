@@ -19,7 +19,7 @@ test('Open Food Facts snapshot / 15g + 85g',()=>{
     'energy-kcal_100g':539,proteins_100g:6.3,salt_100g:0.107,fiber_100g:0,
     carbohydrates_100g:57.5,fat_100g:30.9}}},code)
   assert.deepEqual(totals([15,85].map(grams=>({...p,grams}))),
-    [53900000,630000,0,10700,3090000,5750000])
+    [53900000,630000,0,10700,3090000,5750000,null,null,null,null,null,null])
   assert.equal(totals([{...p,grams:15},{values:[],grams:1}])[1],null)
   assert.equal(totals([])[1],null)
 })
@@ -38,4 +38,33 @@ test('live product', {skip: !process.env.LIVE_OFF},async()=>{
   const item=product(await res.json(),code)
   assert.ok(item.name && item.values[0]>0 && item.values[1]>0)
   console.log(item)
+})
+
+import {week,findFoods,micro} from '../web/domain.mjs'
+test('calendar window and mg inputs match Lean',()=>{
+  const dates=week('2026-03-03')
+  assert.deepEqual(dates,['2026-02-25','2026-02-26','2026-02-27','2026-02-28','2026-03-01','2026-03-02','2026-03-03'])
+  for(const row of readFileSync('formal/week.csv','utf8').trim().split(/\r?\n/)){
+    const [kind,value,expected]=row.split(',')
+    if(kind==='mg') assert.equal(rate(value,6),+expected)
+    else assert.equal(week('2026-01-09').includes('2026-01-'+String(+value+1).padStart(2,'0')),expected==='true')
+  }
+  assert.equal(week('2024-03-01')[5],'2024-02-29')
+})
+test('domestic foods, nutrients and legacy records',()=>{
+  const foods=JSON.parse(readFileSync('web/foods.json','utf8'))
+  assert.equal(new Set(foods.map(f=>f.code)).size,2538)
+  for(const item of foods){
+    assert.equal(item.values.length,12)
+    item.values.forEach((v,i)=>{if(v!==null)assert.equal(rate(v/1000,i),v)})
+  }
+  const rice=findFoods(foods,'ご飯 うるち米').find(f=>f.code==='01088')
+  assert.deepEqual(rice.values.slice(6),[0,3000,29000,20,10,7000])
+  assert.equal(totals([{...rice,grams:150}])[7],450000)
+  assert.equal(totals([{values:[100,0,0,0,0,0],grams:20}])[6],null)
+  assert.ok(findFoods(foods,'ばなな').length)
+  assert.deepEqual(micro.female[4],[100,600,2600,0.7,1.1,270])
+  const p=product({product:{code,product_name:'sample',nutriments:{calcium_100g:0.12,'vitamin-b1_100g':0.00002}}},code)
+  assert.equal(p.values[7],120000)
+  assert.equal(p.values[9],20)
 })

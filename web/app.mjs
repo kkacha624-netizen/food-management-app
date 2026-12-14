@@ -1,4 +1,4 @@
-import {ages,labels,targets,totals,passes,rate,product,endpoint,valid} from './domain.mjs'
+import {ages,labels,targets,totals,passes,rate,product,endpoint,valid,unit,micro,week,findFoods} from './domain.mjs'
 
 const $=id=>document.getElementById(id)
 const day=$('day'), sex=$('sex'), age=$('age'), entry=$('entry')
@@ -17,9 +17,9 @@ const now=new Date()
 day.value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
 ages.forEach((a,i)=>age.add(new Option(a+'歳',i)))
 const inputs=labels.map((label,i)=>{
-  const el=text('input','',text('label',label+(i?' (g)':' (kcal)'),$('fields')))
+  const el=text('input','',text('label',label+' ('+unit(i)+')',$('fields')))
   el.inputMode='decimal'
-  el.maxLength=8
+  el.maxLength=10
   return el
 })
 function save(rows){
@@ -29,7 +29,21 @@ function save(rows){
 }
 const fmt=x=>x===null?'不明':String(x/100000)
 function render(){
+  if(!day.value) day.value=day.defaultValue
   const rows=read(), amounts=totals(rows)
+  drawWeek()
+  $('micro').replaceChildren()
+  const limits=micro[sex.value]?.[age.value]
+  for(let i=6;i<labels.length;i++){
+    const goal=limits?.[i-6], x=amounts[i]
+    const row=text('div','',$('micro'),'row')
+    text('span',labels[i],row)
+    text('b',rows.length?fmt(x):'—',row)
+    if(goal){
+      const ok=passes(x!==null,false,x,Math.round(goal*100000))
+      text('small',goal+'以上 '+(x===null?'':ok?'到達':'未達'),row)
+    }
+  }
   const goals=targets[sex.value]?.[age.value]
   $('profile').textContent=goals?sex.selectedOptions[0].text+' '+ages[age.value]+'歳':'未設定'
   $('count').textContent=rows.length+' 件'
@@ -67,6 +81,9 @@ function render(){
   }
 }
 for(const el of [sex,age,day]) el.onchange=render
+day.defaultValue=day.value
+labels.forEach((label,i)=>$('nutrient').add(new Option(label,i)))
+$('nutrient').onchange=drawWeek
 try{render()}catch{tell('ブラウザの保存設定を確認してください')}
 function edit(item){
   entry.reset()
@@ -95,7 +112,7 @@ async function search(){
   const code=$('code').value.trim()
   if(!valid(code)) return tell('番号を確認してください（8・12・13桁）')
   entry.hidden=true
-  const controls=['search','manual','scan','code'].map($)
+  const controls=['search','manual','scan','code','query'].map($)
   controls.forEach(el=>el.disabled=true)
   tell('食品を検索中…')
   try{
@@ -159,4 +176,54 @@ $('scan').onclick=async()=>{
     }
   }catch{tell('カメラを使用できません。HTTPS接続・カメラ権限を確認するか番号を入力してください')}
   finally{stop();$('scan').disabled=false}
+}
+
+function drawWeek(){
+  const index=Number($('nutrient').value)
+  const days=week(day.value).map(date=>{
+    const rows=JSON.parse(localStorage.getItem('hitosara.v1.'+date)||'[]')
+    return {date, amount:totals(rows)[index], empty:!rows.length}
+  })
+  const chart=$('chart')
+  chart.replaceChildren()
+  const max=Math.max(1,...days.map(d=>d.amount??0))
+  for(const {date,amount,empty} of days){
+    const row=text('div','',chart,'row')
+    text('span',date.slice(5).replace('-','/'),row)
+    if(amount!==null){
+      const bar=text('progress','',row)
+      bar.max=max
+      bar.value=amount
+      bar.setAttribute('aria-label',date+' '+labels[index])
+    }
+    text('small',empty?'未記録':fmt(amount),row)
+  }
+  $('caption').textContent='単位 '+unit(index)+' ｜ 選択日までの7日間。最長の棒は期間中の最大値です。'
+}
+
+let catalog
+$('query').oninput=async()=>{
+  const box=$('results')
+  box.replaceChildren()
+  if(!$('query').value.trim()) return
+  try{
+    catalog??=fetch('./foods.json').then(res=>res.json())
+    const items=await catalog
+    const query=$('query').value.trim()
+    box.replaceChildren()
+    if(!query) return
+    const hits=findFoods(items,query)
+    text('small',hits.length+' 件'+(hits.length>30?'（先頭30件。空白区切りで絞り込み）':''),box)
+    for(const item of hits.slice(0,30)){
+      text('button',item.code+' '+item.name,box).onclick=()=>{
+        $('query').value=''
+        box.replaceChildren()
+        tell('文科省の標準値です。可食部の重量を入力してください')
+        edit(item)
+      }
+    }
+  }catch{
+    catalog=null
+    box.textContent='食品表を読み込めません。再検索してください'
+  }
 }

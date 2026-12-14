@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m pip install -r requirements-dev.txt
-      - run: ruff check src tests && ruff format --check src tests
+      - run: ruff check src tests tools && ruff format --check src tests tools
       - run: pytest -q
       - name: Verify proofs and regenerate reference totals
         run: |
@@ -24,6 +24,8 @@ jobs:
           diff -u formal/reference.txt "$RUNNER_TEMP/totals"
           lean -DwarningAsError=true --run formal/Nutrition.lean > "$RUNNER_TEMP/nutrition"
           diff -u formal/nutrition.csv "$RUNNER_TEMP/nutrition"
+          lean -DwarningAsError=true --run formal/Week.lean > "$RUNNER_TEMP/week"
+          diff -u formal/week.csv "$RUNNER_TEMP/week"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

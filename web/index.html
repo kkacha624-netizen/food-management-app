@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#114d40">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha384-ylLhng89kD62+PVK1cjm4rAYg69zDlGrbbSfAE2Eb8Xqf8RoAQCMcRoUXZh7pAPC'; connect-src 'self' https://world.openfoodfacts.org; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ひとさら｜食事ログ</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+<main>
+<header><b><img alt="" src="mark.svg" width="32"> ひとさら</b><input aria-label="記録日" id="day" type="date" required></header>
+<section class="hero">
+<div class="row"><h1>1日の栄養</h1><span id="count"></span></div>
+<div id="energy"></div>
+<div id="metrics"></div>
+<small id="macros"></small>
+</section>
+<details id="settings">
+<summary>比較する基準　<span id="profile"></span></summary>
+<div class="row"><select aria-label="性別区分" id="sex"><option value="">区分を選択</option><option value="male">男性</option><option value="female">女性</option></select>
+<select aria-label="年齢区分" id="age"><option value="">年齢を選択</option></select></div>
+<p>健康な成人向け。妊娠・授乳中、療養中は対象外です。たんぱく質は推奨量、食物繊維と食塩は目標量です。</p>
+</details>
+<p>1日分の参考比較です。習慣的な摂取の過不足は判断できません。未入力を含む項目は「不明」と表示します。</p>
+<button id="scan">▥　バーコードを読み取る</button>
+<div class="row"><input aria-label="バーコード" id="code" placeholder="番号を入力" maxlength="13" inputmode="numeric"><button id="search">検索</button><button id="manual">手入力</button></div>
+<p role="status" id="notice"></p>
+<form hidden id="entry">
+<h2>包装の表示と照合</h2>
+<label>食品名<input required maxlength="80" id="food"></label>
+<p>100 g 当たりの値です。100 mL 表示は使えません。わからない項目は空欄にしてください。</p>
+<div id="fields"></div>
+<label>食べた量（g）<input required type="number" min="1" max="5000" id="grams" inputmode="numeric"></label>
+<div class="row"><button type="button" id="cancel">閉じる</button><button id="save">この日に記録</button></div>
+</form>
+<h2>食事の記録</h2><div id="list"></div>
+<footer>検索時に番号を <a href="https://world.openfoodfacts.org/">Open Food Facts</a>（ODbL）に送信します。カメラ映像は端末内で処理し、食事はこのブラウザに保存します。<br>
+<a href="https://www.mhlw.go.jp/web/t_doc?dataId=78ab4652">厚生労働省「日本人の食事摂取基準」2025年版</a></footer>
+</main>
+<dialog><video muted playsinline autoplay></video><p>明るい場所でバーコード全体を横向きに収めてください。</p><button id="stop">カメラを閉じる</button></dialog>
+</html>

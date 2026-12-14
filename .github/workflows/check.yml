@@ -22,3 +22,9 @@ jobs:
           sudo apt-get install -y elan
           lean -DwarningAsError=true --run formal/Meals.lean > "$RUNNER_TEMP/totals"
           diff -u formal/reference.txt "$RUNNER_TEMP/totals"
+          lean -DwarningAsError=true --run formal/Nutrition.lean > "$RUNNER_TEMP/nutrition"
+          diff -u formal/nutrition.csv "$RUNNER_TEMP/nutrition"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check web/app.mjs && node --test tests/nutrition.test.mjs
